@@ -1,0 +1,48 @@
+#!/usr/bin/env ruby
+
+require "bundler/setup"
+
+# require "pry"
+# require "pry-byebug"
+
+# add your keys/urls to .env or set them some other way and delete these two lines
+require "foobara/load_dotenv"
+Foobara::LoadDotenv.run!(dir: __dir__)
+
+require "foobara/anthropic_api" if ENV.key?("ANTHROPIC_API_KEY")
+require "foobara/open_ai_api" if ENV.key?("OPENAI_API_KEY")
+require "foobara/ollama_api" if ENV.key?("OLLAMA_API_URL")
+
+require_relative "grammarian"
+
+analyzed_sentence = Grammarian::AnalyzeSentence.run!(
+  sentence: "L'auteur de ce script veut montrrer ces commandes aux Montréalais",
+  # llm_model: "qwen3.8:27b"
+  # llm_model: "qwen3-next:80b"
+  # llm_model: "deepseek-r1:70b"
+  llm_model: "cogito:70b"
+  # llm_model: "translategemma:27b"
+  # llm_model: "flint:40b"
+)
+
+puts "The original sentence was:"
+puts analyzed_sentence.original_sentence
+puts
+puts "The spell-corrected sentence is:"
+puts analyzed_sentence.corrected_sentence
+puts
+puts "The English translation is:"
+puts analyzed_sentence.english_translation
+puts
+
+analyzed_verb = analyzed_sentence.verbs.first
+
+puts "The first verb class is: #{analyzed_verb.class}"
+puts "and its uninflected form is: #{analyzed_verb.uninflected}"
+puts
+
+analyzed_verb = analyzed_sentence.verbs.last
+
+puts "The last verb is #{analyzed_verb.verb}."
+puts "Its direct object is #{analyzed_verb.direct_object}."
+puts "Its indirect object is #{analyzed_verb.indirect_object}."
